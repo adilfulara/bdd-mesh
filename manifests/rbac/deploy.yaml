@@ -1,0 +1,62 @@
+# Data-plane deploy and verify role for bdd-mesh on shared clusters.
+# Includes everything in bdd-mesh-verify plus the workload and namespace writes in pkg/mesh.
+# Istio policy writes for the lab control-plane stand-in live in bdd-mesh-lab, not here.
+#
+# Audited API calls behind the added write rules (see verify.yaml for read/exec/port-forward):
+# - "" namespaces (get, list, watch, create, delete; no update or patch):
+#     internal/kube/apply.go (CreateNamespace: c.Create; DeleteNamespace -> DeleteIfExists: c.Delete)
+# - "" serviceaccounts (get, list, watch, create, update, delete):
+#     pkg/mesh/workload.go (applyWorkload -> kube.Upsert: c.Create, c.Get, c.Update)
+#     pkg/mesh/object.go (CreateObject: cl.Create; cleanup -> DeleteIfExists: cl.Delete)
+# - "" services (get, list, watch, create, update, delete):
+#     pkg/mesh/workload.go (applyWorkload -> kube.Upsert: c.Create, c.Get, c.Update)
+#     internal/controlplane/expose.go (exportServiceTo, restoreServiceExport: cl.Get, cl.Update)
+#     pkg/mesh/object.go (CreateObject: cl.Create; cleanup -> DeleteIfExists: cl.Delete)
+# - "" configmaps (get, list, watch, create, update, delete):
+#     pkg/mesh/object.go (CreateObject: cl.Create; cleanup -> DeleteIfExists: cl.Delete)
+# - apps deployments (get, list, watch, create, update, delete):
+#     pkg/mesh/workload.go (applyWorkload -> kube.Upsert: c.Create, c.Get, c.Update)
+#     pkg/mesh/object.go (CreateObject: cl.Create; cleanup -> DeleteIfExists: cl.Delete)
+#
+# If scenarios use CreateObject for other kinds (for example custom CRDs), add explicit rules
+# for those API groups and resources in a separate ClusterRole.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bdd-mesh-deploy
+rules:
+  - apiGroups: [""]
+    resources:
+      - namespaces
+    verbs: ["get", "list", "watch", "create", "delete"]
+  - apiGroups: [""]
+    resources:
+      - serviceaccounts
+      - services
+      - configmaps
+    verbs: ["get", "list", "watch", "create", "update", "delete"]
+  - apiGroups: [""]
+    resources:
+      - pods
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources:
+      - pods/exec
+      - pods/portforward
+    verbs: ["get", "create"]
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+    verbs: ["get", "list", "watch", "create", "update", "delete"]
+  - apiGroups: ["security.istio.io"]
+    resources:
+      - authorizationpolicies
+      - peerauthentications
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.istio.io"]
+    resources:
+      - serviceentries
+      - workloadentries
+      - gateways
+      - virtualservices
+    verbs: ["get", "list", "watch"]

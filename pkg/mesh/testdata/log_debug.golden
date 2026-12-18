@@ -1,0 +1,29 @@
+level=DEBUG msg="applied namespace" scenario=SFX namespace=ns-client-SFX status=created
+level=DEBUG msg="applied namespace" scenario=SFX namespace=ns-server-SFX status=created
+level=DEBUG msg="applied object" scenario=SFX kind=v1.Deployment namespace=ns-client-SFX name=curl-a status=created
+level=DEBUG msg="applied object" scenario=SFX kind=v1.Deployment namespace=ns-client-SFX name=curl-b status=created
+level=DEBUG msg="applied object" scenario=SFX kind=v1.Deployment namespace=ns-server-SFX name=echo status=created
+level=DEBUG msg="applied object" scenario=SFX kind=v1.Service namespace=ns-server-SFX name=echo status=created
+level=DEBUG msg="applied object" scenario=SFX kind=v1.ServiceAccount namespace=ns-client-SFX name=curl-a status=created
+level=DEBUG msg="applied object" scenario=SFX kind=v1.ServiceAccount namespace=ns-client-SFX name=curl-b status=created
+level=DEBUG msg="applied object" scenario=SFX kind=v1.ServiceAccount namespace=ns-server-SFX name=echo status=created
+level=DEBUG msg="cleanup ran" scenario=SFX name="delete namespace ns-client (cluster-1)" status=passed took=X
+level=DEBUG msg="cleanup ran" scenario=SFX name="delete namespace ns-server (cluster-1)" status=passed took=X
+level=DEBUG msg="poll try" scenario=SFX task="check curl-a -> echo GET /get wants 200" try=1 status=passed url=http://echo.ns-server-SFX.svc.cluster.local:8000/get want=200 got=200
+level=DEBUG msg="poll try" scenario=SFX task="check curl-b -> echo GET /get wants 403" try=1 status=failed url=http://echo.ns-server-SFX.svc.cluster.local:8000/get want=403 got=200 exit=0
+level=DEBUG msg="ready wait" scenario=SFX task="deploy curl-a" try=1 status=passed namespace=ns-client-SFX got="1/1 ready"
+level=DEBUG msg="ready wait" scenario=SFX task="deploy curl-b" try=1 status=passed namespace=ns-client-SFX got="1/1 ready"
+level=DEBUG msg="ready wait" scenario=SFX task="deploy echo" try=1 status=passed namespace=ns-server-SFX got="1/1 ready"
+level=DEBUG msg="task ended" scenario=SFX task="deploy curl-a" status=passed took=X
+level=DEBUG msg="task ended" scenario=SFX task="deploy curl-b" status=passed took=X
+level=DEBUG msg="task ended" scenario=SFX task="deploy echo" status=passed took=X
+level=DEBUG msg="task ended" scenario=SFX task="namespace ns-client (cluster-1)" status=passed took=X
+level=DEBUG msg="task ended" scenario=SFX task="namespace ns-server (cluster-1)" status=passed took=X
+level=DEBUG msg="task started" scenario=SFX task="deploy curl-a"
+level=DEBUG msg="task started" scenario=SFX task="deploy curl-b"
+level=DEBUG msg="task started" scenario=SFX task="deploy echo"
+level=DEBUG msg="task started" scenario=SFX task="namespace ns-client (cluster-1)"
+level=DEBUG msg="task started" scenario=SFX task="namespace ns-server (cluster-1)"
+level=DEBUG msg=cleanup scenario=SFX ran=2 failed=0 took=X
+level=ERROR msg="check failed" scenario=SFX task="check curl-b -> echo GET /get wants 403" tries=1 took=X err="gave up after 50ms, 1 try: check curl-b -> echo GET /get: want HTTP 403, got HTTP 200 (curl exit 0)"
+level=INFO msg="check passed" scenario=SFX task="check curl-a -> echo GET /get wants 200" tries=1 took=X

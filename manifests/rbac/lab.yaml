@@ -1,0 +1,35 @@
+# Lab-only Istio write role for the bdd-mesh control-plane stand-in (internal/controlplane).
+# Bind this role IN ADDITION TO bdd-mesh-deploy, and ONLY on clusters marked "lab: true" in
+# clusters.yaml. Do not bind it on shared clusters that run a real control plane.
+#
+# Audited API calls behind these rules:
+# - security.istio.io authorizationpolicies (get, list, watch, create, update, delete):
+#     internal/controlplane/approve.go (allowCall -> kube.UpsertRetrying: Create, Get, Update;
+#     revoke -> kube.DeleteIfExists: Delete)
+#     internal/controlplane/expose.go (Expose -> kube.UpsertRetrying: Create, Get, Update;
+#     unexpose -> kube.DeleteIfExists: Delete)
+# - networking.istio.io serviceentries, workloadentries (get, list, watch, create, update, delete):
+#     internal/controlplane/approve.go (makeReachable -> kube.UpsertRetrying: Create, Get, Update;
+#     revoke -> kube.DeleteIfExists: Delete)
+# - networking.istio.io gateways, virtualservices (get, list, watch, create, update, delete):
+#     internal/controlplane/expose.go (Expose -> kube.UpsertRetrying: Create, Get, Update;
+#     unexpose -> kube.DeleteIfExists: Delete)
+#
+# Note: internal/controlplane/expose.go also calls Get and Update on "" services
+# (exportServiceTo and restoreServiceExport), which bdd-mesh-deploy already grants.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bdd-mesh-lab
+rules:
+  - apiGroups: ["security.istio.io"]
+    resources:
+      - authorizationpolicies
+    verbs: ["get", "list", "watch", "create", "update", "delete"]
+  - apiGroups: ["networking.istio.io"]
+    resources:
+      - serviceentries
+      - workloadentries
+      - gateways
+      - virtualservices
+    verbs: ["get", "list", "watch", "create", "update", "delete"]

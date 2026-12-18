@@ -1,0 +1,10 @@
+# The clusters the tests run on. Each cluster names a kubeconfig context.
+# Optional per cluster: kubeconfig: <path>. A relative path is relative to this file, and
+# ~/ is the home folder. Without it, the tests use $KUBECONFIG, then ~/.kube/config.
+# Optional per cluster: lab: true lets the control-plane stand-in write mesh policy there.
+# To use another file: make bdd CLUSTERS=<file>
+default: cluster-1
+clusters:
+  - name: cluster-1
+    context: kind-bdd-mesh-1
+    lab: true

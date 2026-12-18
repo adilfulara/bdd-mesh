@@ -1,0 +1,17 @@
+# Mesh-wide defaults. Both live in the root namespace, so they apply everywhere.
+# An empty spec denies every request until a policy allows it.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+  namespace: istio-system
+spec: {}
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT

@@ -1,0 +1,6 @@
+# Istio gateway Helm values for the local kind cluster.
+labels:
+  app: istio-ingress
+  istio: ingress
+service:
+  type: ClusterIP

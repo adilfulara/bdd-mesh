@@ -1,0 +1,13 @@
+# Allow incoming requests to the ingress gateway pods despite the mesh-wide deny-all policy.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-ingress
+  namespace: istio-ingress
+spec:
+  selector:
+    matchLabels:
+      istio: ingress
+  action: ALLOW
+  rules:
+    - {}

@@ -1,0 +1,11 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local-only tool config
+.claude/settings.local.json
+
+# Build and run output
+test/bdd/reports/
+.bin/

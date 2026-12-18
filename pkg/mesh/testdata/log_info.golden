@@ -1,0 +1,2 @@
+level=ERROR msg="check failed" scenario=SFX task="check curl-b -> echo GET /get wants 403" tries=1 took=X err="gave up after 50ms, 1 try: check curl-b -> echo GET /get: want HTTP 403, got HTTP 200 (curl exit 0)"
+level=INFO msg="check passed" scenario=SFX task="check curl-a -> echo GET /get wants 200" tries=1 took=X

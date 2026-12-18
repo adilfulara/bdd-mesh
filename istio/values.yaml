@@ -1,0 +1,11 @@
+# istiod Helm values: the mesh-wide platform baseline.
+meshConfig:
+  # Block calls to hosts that are not in the mesh registry.
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+  # A Service is visible only in its own namespace until it is exported.
+  defaultServiceExportTo: ["."]
+  defaultConfig:
+    proxyMetadata:
+      # The sidecar answers DNS for the services it can see.
+      ISTIO_META_DNS_CAPTURE: "true"

@@ -1,0 +1,21 @@
+# Suite settings for make bdd. Every key is optional: a missing key keeps the default in the code.
+timeouts:
+  # check: 2m        how long a response check retries
+  # checkEvery: 2s   pause between check tries
+  # call: 5s         one curl try
+  # ready: 2m        wait for the pods of a workload to be Ready
+  # scenario: 5m     limit for one scenario
+  # cleanup: 30s     limit for each cleanup
+log:
+  # level: info      debug, info, warn or error (any case). Lines go to stderr as they happen
+gateway:
+  # address: 127.0.0.1:8080               host:port with no scheme; empty port-forwards to the gateway Service
+  # service: istio-ingress/istio-ingress  gateway Service (<namespace>/<name>)
+  # port: 80                              gateway Service port
+vars:
+  # Values that differ per environment. Features use them as $name in table cells and doc
+  # strings, and as jq variables. Every variable a committed feature uses must be here.
+  # Values are text: quote numbers and booleans. $suffix is built in.
+  mesh_rev: default            # istio.io/rev; the lab istiod has no revision and also takes "default"
+  trust_domain: cluster.local  # the lab mesh trust domain
+  echo_host: echo.example.com

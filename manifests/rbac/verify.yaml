@@ -1,0 +1,67 @@
+# Read-only verification role for bdd-mesh.
+# Use this role when the suite only verifies existing workloads and mesh policy.
+#
+# Audited API calls behind these rules:
+# - "" configmaps (get):
+#     internal/kube/baseline.go (readMeshConfig: cl.Get istio-system/istio)
+#     scripts/check-clusters.sh (kubectl -n istio-system get cm istio)
+#     pkg/mesh/object.go (CheckObject, CheckObjectGone: cl.Get)
+# - "" namespaces (get, list, watch):
+#     pkg/mesh/object.go (CheckObject, CheckObjectGone: cl.Get)
+# - "" pods (get, list, watch):
+#     internal/kube/readiness.go (ListPods, ReadyPod: c.List)
+#     internal/kube/portforward.go (ResolveServiceTarget -> ListPods: c.List)
+#     pkg/mesh/object.go (CheckObject, CheckObjectGone: cl.Get)
+# - "" services (get, list, watch):
+#     internal/kube/portforward.go (ResolveServiceTarget: c.Get)
+#     pkg/mesh/object.go (CheckObject, CheckObjectGone: cl.Get)
+# - "" pods/exec (get, create):
+#     internal/kube/exec.go (Executor.Exec: remotecommand POST pods/exec;
+#     both get and create are needed for WebSocket and SPDY in client-go v0.37)
+# - "" pods/portforward (get, create):
+#     internal/kube/portforward.go (StartPortForward: WebSocket dialer uses get,
+#     SPDY fallback uses create)
+# - apps deployments (get, list, watch):
+#     scripts/check-clusters.sh (kubectl rollout status deploy/istiod, deploy/istio-ingress)
+#     pkg/mesh/object.go (CheckObject, CheckObjectGone: cl.Get)
+# - security.istio.io authorizationpolicies, peerauthentications (get, list, watch):
+#     internal/kube/baseline.go (checkDenyAll, checkStrictMTLS: cl.List in istio-system)
+#     scripts/check-clusters.sh (get authorizationpolicy, get peerauthentication)
+#     pkg/mesh/object.go (CheckObject, CheckObjectGone: cl.Get)
+# - networking.istio.io serviceentries, workloadentries, gateways, virtualservices (get, list, watch):
+#     pkg/mesh/object.go (CheckObject, CheckObjectGone: cl.Get)
+#
+# Discovery (/api, /apis) is granted by Kubernetes's default system:discovery ClusterRole.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bdd-mesh-verify
+rules:
+  - apiGroups: [""]
+    resources:
+      - namespaces
+      - pods
+      - services
+      - configmaps
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources:
+      - pods/exec
+      - pods/portforward
+    verbs: ["get", "create"]
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["security.istio.io"]
+    resources:
+      - authorizationpolicies
+      - peerauthentications
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.istio.io"]
+    resources:
+      - serviceentries
+      - workloadentries
+      - gateways
+      - virtualservices
+    verbs: ["get", "list", "watch"]

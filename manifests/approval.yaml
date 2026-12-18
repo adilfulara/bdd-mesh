@@ -1,0 +1,38 @@
+# What the control-plane stand-in writes to approve curl -> echo.
+# The WorkloadEntry is not here: the Makefile builds it from the live echo pod
+# (see manifests/workloadentry.jq). TRUST_DOMAIN is filled in by `make demo-approve`.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: echo
+  namespace: ns-server
+spec:
+  hosts:
+    - echo.ns-server.svc.cluster.local
+  exportTo:
+    - ns-client
+  location: MESH_INTERNAL
+  resolution: STATIC
+  ports:
+    - name: http-mesh
+      number: 8000
+      protocol: HTTP
+  workloadSelector:
+    labels:
+      mesh.lab/export: echo
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-curl-to-echo
+  namespace: ns-server
+spec:
+  selector:
+    matchLabels:
+      app: echo
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - TRUST_DOMAIN/ns/ns-client/sa/curl
